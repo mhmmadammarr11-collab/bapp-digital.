@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BAPP Digital - United Tractors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* --- STYLE CSS UTAMA --- */
+        body { background: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; overscroll-behavior-y: none; }
+        .container { max-width: 900px; background: white; padding: 20px; margin: 10px auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h5.section-head { border-left: 6px solid #ffc107; padding-left: 12px; margin-top: 30px; margin-bottom: 15px; font-weight: 700; color: #212529; text-transform: uppercase; font-size: 1rem; background-color: #fffdf5; padding-top: 8px; padding-bottom: 8px; border-radius: 0 4px 4px 0; }
+        
+        /* Canvas Tanda Tangan */
+        canvas { border: 2px dashed #adb5bd; background: #fafafa; width: 100% !important; height: 200px; cursor: crosshair; border-radius: 4px; touch-action: none; display: block; }
+        
+        /* Tombol & Form */
+        .btn-warning { background-color: #ffc107; border: none; font-weight: bold; color: #000; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn-warning:hover { background-color: #e0a800; transform: translateY(-1px); transition: 0.2s; }
+        .form-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem; color: #495057; }
+        .form-control, .form-select { border-radius: 4px; border: 1px solid #ced4da; font-size: 0.95rem; }
+        .form-control:focus, .form-select:focus { border-color: #ffc107; box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25); }
+        
+        /* Logo & Tabel Helper */
+        .header-logo { height: 60px; width: auto; display: block; margin: 0 auto 10px auto; }
+        .job-table th { background-color: #f8f9fa; font-size: 0.8rem; text-align: center; white-space: nowrap; }
+        .job-table td { padding: 5px; vertical-align: top; }
+        .job-table textarea { resize: none; min-height: 50px; font-size: 0.85rem; }
+        .text-xs { font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <img src="https://companieslogo.com/img/orig/UNTR.JK-97580c63.png?t=1596189789" alt="United Tractors" class="header-logo">
+        <h3 class="fw-bold mb-1">DIGITAL BAPP</h3>
+        <p class="text-muted mb-0 small">Formulir Digital Berita Acara Penyerahan Pekerjaan</p>
+    </div>
+
+    <form id="bappForm">
+        <h5 class="section-head">1. Header Dokumen</h5>
+        <div class="row g-2">
+            <div class="col-12 col-md-8">
+                <label class="form-label">Nomor Dokumen</label>
+                <input type="text" class="form-control" id="docNo" value="SE.02.ALL.01.07-2014.03.003.R-01">
+            </div>
+            <div class="col-6 col-md-4">
+                <label class="form-label">Tanggal</label>
+                <input type="date" class="form-control" id="dateInput">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Nama Perusahaan Customer</label>
+                <input type="text" class="form-control" id="customerCompany" placeholder="PT. ...">
+            </div>
+        </div>
+
+        <h5 class="section-head">2. Data Unit</h5>
+        <div class="row g-2">
+            <div class="col-6 col-md-3"><label class="form-label">Model Unit</label><input type="text" class="form-control" id="unitModel"></div>
+            <div class="col-6 col-md-3"><label class="form-label">Serial No.Unit</label><input type="text" class="form-control" id="unitSerial"></div>
+            <div class="col-6 col-md-3"><label class="form-label">Code Unit</label><input type="text" class="form-control" id="unitCode"></div>
+            <div class="col-6 col-md-3"><label class="form-label">Location</label><input type="text" class="form-control" id="location"></div>
+            
+            <div class="col-6 col-md-4"><label class="form-label">Engine Model</label><input type="text" class="form-control" id="engModel"></div>
+            <div class="col-6 col-md-4"><label class="form-label">Engine Serial No.</label><input type="text" class="form-control" id="engSerial"></div>
+            
+            <div class="col-12 col-md-4">
+                <label class="form-label">SMR (HM/KM) - Angka Saja</label>
+                <input type="number" class="form-control" id="smr" placeholder="Contoh: 12345">
+            </div>
+        </div>
+
+        <h5 class="section-head">3. Detail Pekerjaan</h5>
+        <div class="card p-2 border-0 shadow-sm bg-light">
+            <div class="table-responsive"> 
+                <table class="table table-bordered mb-0 job-table" id="jobTable" style="min-width: 600px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%">No</th>
+                            <th style="width: 25%">Component</th>
+                            <th style="width: 45%">Job Description</th>
+                            <th style="width: 20%">Remarks</th>
+                            <th style="width: 5%">Hapus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobTableBody">
+                        <tr>
+                            <td class="text-center fw-bold align-middle">1</td>
+                            <td><textarea class="form-control" rows="2" placeholder="Komponen"></textarea></td>
+                            <td><textarea class="form-control" rows="2" placeholder="Deskripsi..."></textarea></td>
+                            <td><textarea class="form-control" rows="2" placeholder="-"></textarea></td>
+                            <td class="align-middle text-center">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>❌</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2 d-grid">
+                <button type="button" class="btn btn-sm btn-primary fw-bold" onclick="addRow()">+ Tambah Pekerjaan</button>
+            </div>
+        </div>
+
+        <h5 class="section-head">4. Kesimpulan</h5>
+        <div class="row g-2">
+            <div class="col-6">
+                <label class="form-label">Kondisi Unit</label>
+                <select class="form-select" id="condition">
+                    <option value="BAIK">BAIK</option>
+                    <option value="TIDAK BAIK">TIDAK BAIK</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <label class="form-label">Kesiapan Operasi</label>
+                <select class="form-select" id="readiness">
+                    <option value="SIAP">SIAP</option>
+                    <option value="TIDAK SIAP">TIDAK SIAP</option>
+                </select>
+            </div>
+        </div>
+
+        <h5 class="section-head">5. Time Record & Feedback</h5>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <h6 class="fw-bold mb-2 text-decoration-underline">Time Record</h6>
+                <div id="timeRecordContainer"></div>
+            </div>
+
+            <div class="col-12 col-md-6 border-start-md ps-md-4">
+                <h6 class="fw-bold mb-2 text-decoration-underline mt-3 mt-md-0">Feedback Customer</h6>
+                <div class="p-2 bg-white rounded border">
+                    <strong class="text-xs d-block mb-1 text-uppercase text-muted">Hasil Pekerjaan UT:</strong>
+                    <div class="d-flex gap-3 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="satisfaction" id="satPuas" value="Memuaskan" checked>
+                            <label class="form-check-label small" for="satPuas">Memuaskan</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="satisfaction" id="satTidak" value="Tidak Memuaskan">
+                            <label class="form-check-label small" for="satTidak">Tidak Memuaskan</label>
+                        </div>
+                    </div>
+                    
+                    <strong class="text-xs d-block mb-1 text-uppercase text-muted">Status:</strong>
+                    <div class="d-flex gap-3 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="completion" id="compSelesai" value="Selesai" checked>
+                            <label class="form-check-label small" for="compSelesai">Selesai</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="completion" id="compBelum" value="Tidak Selesai">
+                            <label class="form-check-label small" for="compBelum">Tidak Selesai</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="small text-muted">Catatan diisi Customer:</label>
+                        <input type="text" class="form-control form-control-sm" id="custNote">
+                    </div>
+                    <div>
+                        <label class="small text-muted">Catatan diisi Mekanik UT:</label>
+                        <input type="text" class="form-control form-control-sm" id="mechNote">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="section-head">6. Tanda Tangan</h5>
+        <div class="alert alert-info py-2 small mb-2">
+            <i class="bi bi-info-circle"></i> Gunakan jari untuk tanda tangan di dalam kotak.
+        </div>
+        
+        <div class="row">
+            <div class="col-12 col-md-6 mb-4">
+                <label class="fw-bold mb-1 small">Tanda tangan Customer</label>
+                <input type="text" class="form-control form-control-sm mb-2" id="customerRepName" placeholder="Nama Customer...">
+                <div class="position-relative">
+                    <canvas id="sigCustomer"></canvas>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-1" onclick="clearPad(sigCustomerPad)">Hapus Tanda Tangan</button>
+            </div>
+            <div class="col-12 col-md-6 mb-3">
+                <label class="fw-bold mb-1 small">Tanda tangan Mekanik UT</label>
+                <input type="text" class="form-control form-control-sm mb-2" id="mechanicName" placeholder="Nama Mekanik...">
+                <div class="position-relative">
+                    <canvas id="sigMechanic"></canvas>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-1" onclick="clearPad(sigMechanicPad)">Hapus Tanda Tangan</button>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 mt-4 mb-5">
+            <button type="button" class="btn btn-warning btn-lg py-3 shadow fw-bold" onclick="generatePDF()">
+                🖨️ SIMPAN & CETAK PDF
+            </button>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+    // --- 1. SETUP SIGNATURE PADS ---
+    function resizeCanvas(canvas) {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        canvas.getContext("2d").scale(ratio, ratio);
+    }
+    const canvasCust = document.getElementById('sigCustomer');
+    const canvasMech = document.getElementById('sigMechanic');
+    const sigCustomerPad = new SignaturePad(canvasCust, { backgroundColor: 'rgba(255, 255, 255, 0)' });
+    const sigMechanicPad = new SignaturePad(canvasMech, { backgroundColor: 'rgba(255, 255, 255, 0)' });
+    window.addEventListener("resize", () => { resizeCanvas(canvasCust); resizeCanvas(canvasMech); });
+    resizeCanvas(canvasCust); resizeCanvas(canvasMech);
+    function clearPad(pad) { pad.clear(); }
+
+    // --- 2. SETUP TIME RECORDS ---
+    const timeLabels = [
+        {key: 'Req', label: 'Customer Request', bg: 'bg-warning bg-opacity-10 border border-warning'},
+        {key: 'Sent', label: 'Mechanic Sent'},
+        {key: 'Diag', label: 'Start Diagnose'},
+        {key: 'Wait', label: 'Start Waiting'},
+        {key: 'Start', label: 'Start Job'},
+        {key: 'Finish', label: 'Finish Job'}
+    ];
+    const timeContainer = document.getElementById('timeRecordContainer');
+    const today = new Date();
+    timeLabels.forEach(item => {
+        const row = document.createElement('div');
+        row.className = `row g-1 align-items-center mb-1 p-1 rounded ${item.bg || ''}`;
+        row.innerHTML = `
+            <div class="col-4 small fw-bold">${item.label}</div>
+            <div class="col-4"><input type="date" class="form-control form-control-sm p-1" id="date${item.key}"></div>
+            <div class="col-4"><input type="time" class="form-control form-control-sm p-1" id="time${item.key}"></div>
+        `;
+        timeContainer.appendChild(row);
+        document.getElementById(`date${item.key}`).valueAsDate = today;
+    });
+    document.getElementById('dateInput').valueAsDate = today;
+
+    // --- 3. FITUR TAMBAH ROW ---
+    function addRow() {
+        const tbody = document.getElementById('jobTableBody');
+        const rowCount = tbody.rows.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="text-center fw-bold align-middle">${rowCount}</td>
+            <td><textarea class="form-control" rows="2"></textarea></td>
+            <td><textarea class="form-control" rows="2"></textarea></td>
+            <td><textarea class="form-control" rows="2"></textarea></td>
+            <td class="align-middle text-center"><button type="button" class="btn btn-sm btn-danger" onclick="removeRow(this)">❌</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+    function removeRow(btn) { btn.closest('tr').remove(); updateRowNumbers(); }
+    function updateRowNumbers() { document.querySelectorAll('#jobTableBody tr').forEach((row, index) => row.cells[0].innerText = index + 1); }
+
+    // --- HELPER: LOAD GAMBAR ---
+    function loadImage(url) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = "Anonymous"; 
+            img.src = url;
+            img.onload = () => resolve(img);
+            img.onerror = () => { console.warn("Gagal load logo."); resolve(null); };
+        });
+    }
+
+    // =====================================================================
+    // --- 4. GENERATE PDF (FINAL CORRECTED) ---
+    // =====================================================================
+    async function generatePDF() {
+        if(document.getElementById('customerRepName').value === "" || document.getElementById('mechanicName').value === "") {
+            alert("Mohon isi Nama Perwakilan Customer dan Mekanik sebelum mencetak.");
+            return;
+        }
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // CONFIG PDF
+            const utYellow = [255, 193, 7];
+            const utBlack = [33, 37, 41];
+            const margin = 14;
+            const pageWidth = doc.internal.pageSize.getWidth(); // ~210
+            const pageCenter = pageWidth / 2;
+            const printWidth = pageWidth - (margin * 2); // ~182
+
+            // LOAD LOGO
+            const logoUrl = "https://companieslogo.com/img/orig/UNTR.JK-97580c63.png?t=1596189789";
+            const logoImg = await loadImage(logoUrl);
+
+            // --- HEADER ---
+            doc.setFillColor(...utYellow);
+            doc.rect(0, 0, pageWidth, 5, 'F'); 
+
+            if (logoImg) doc.addImage(logoImg, 'PNG', margin, 12, 16, 16);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text("PT UNITED TRACTORS Tbk", margin + 20, 20);
+            
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text(document.getElementById('docNo').value, pageWidth - margin, 20, { align: 'right' }); 
+
+            // Garis Header Tebal
+            doc.setDrawColor(0);
+            doc.setLineWidth(0.5);
+            doc.line(margin, 32, pageWidth - margin, 32);
+
+            // JUDUL
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(0, 0, 0);
+            doc.text("BERITA ACARA PENYERAHAN PEKERJAAN", pageCenter, 42, { align: 'center' });
+            doc.text("(BAPP)", pageCenter, 48, { align: 'center' });
+
+            // INTRO
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            const dateRaw = document.getElementById('dateInput').value;
+            const custCompany = document.getElementById('customerCompany').value;
+            const dayName = new Date(dateRaw).toLocaleDateString('id-ID', { weekday: 'long' });
+            const fullDate = new Date(dateRaw).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            doc.text(`Pada hari ${dayName}, tanggal ${fullDate}, telah dilakukan penyerahan pekerjaan dari`, margin, 58);
+            doc.text(`PT. UNITED TRACTORS Tbk. kepada ${custCompany} sebagai berikut:`, margin, 63);
+
+            // --- TABEL UNIT ---
+            const unitData = [[
+                document.getElementById('unitModel').value,
+                document.getElementById('unitSerial').value,
+                document.getElementById('unitCode').value,
+                document.getElementById('engModel').value,
+                document.getElementById('engSerial').value,
+                document.getElementById('smr').value,
+                document.getElementById('location').value
+            ]];
+
+            doc.autoTable({
+                startY: 67,
+                head: [['MODEL', 'UNIT SERIAL NO.', 'CODE UNIT', 'ENGINE MODEL', 'ENGINE SERIAL NO.', 'SMR (HM/KM)', 'LOCATION']],
+                body: unitData,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: utYellow, textColor: utBlack, 
+                    halign: 'center', valign: 'middle',
+                    fontStyle: 'bold', fontSize: 7,
+                    lineWidth: 0.3, lineColor: 0 // Border Tebal
+                },
+                bodyStyles: { 
+                    halign: 'center', fontSize: 7, cellPadding: 3,
+                    lineWidth: 0.3, lineColor: 0 // Border Tebal
+                },
+            });
+
+            // --- TABEL PEKERJAAN ---
+            let finalY = doc.lastAutoTable.finalY + 8;
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "bold");
+            doc.text("Pekerjaan yang telah dilakukan:", margin, finalY);
+
+            const jobRows = [];
+            const trs = document.getElementById('jobTableBody').getElementsByTagName('tr');
+            for (let i = 0; i < trs.length; i++) {
+                const textareas = trs[i].getElementsByTagName('textarea');
+                jobRows.push([
+                    trs[i].cells[0].innerText,
+                    textareas[0].value,
+                    textareas[1].value,
+                    textareas[2].value
+                ]);
+            }
+
+            doc.autoTable({
+                startY: finalY + 3,
+                head: [['NO', 'COMPONENT', 'JOB DESCRIPTION', 'REMARKS']],
+                body: jobRows,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: utYellow, textColor: utBlack, 
+                    halign: 'center', fontStyle: 'bold',
+                    lineWidth: 0.3, lineColor: 0
+                },
+                columnStyles: { 0: {halign:'center', width: 10}, 1: {width: 40}, 2: {width: 90} },
+                styles: { fontSize: 8, cellPadding: 2, lineWidth: 0.3, lineColor: 0 }
+            });
+
+            // --- KESIMPULAN ---
+            finalY = doc.lastAutoTable.finalY + 8;
+            if (finalY > 230) { doc.addPage(); finalY = 20; }
+            
+            const condition = document.getElementById('condition').value;
+            const readiness = document.getElementById('readiness').value;
+            
+            doc.setFont("helvetica", "normal");
+            doc.text(`Mekanik PT. UNITED TRACTORS Tbk. bersama petugas lapangan telah melakukan uji coba terhadap`, margin, finalY);
+            doc.text(`unit tersebut diatas dengan kesimpulan unit dalam kondisi `, margin, finalY + 5);
+            doc.setFont("helvetica", "bold");
+            doc.text(`${condition}`, margin + 85, finalY + 5);
+            doc.setFont("helvetica", "normal");
+            doc.text(` dan `, margin + 110, finalY + 5);
+            doc.setFont("helvetica", "bold");
+            doc.text(`${readiness}`, margin + 120, finalY + 5);
+            doc.setFont("helvetica", "normal");
+            doc.text(` untuk operasi.`, margin + 145, finalY + 5);
+            doc.text("Demikian Berita Acara ini dibuat untuk dipergunakan sebagaimana mestinya.", margin, finalY + 12);
+
+            // --- LAYOUT BAWAH (TIME RECORD & FEEDBACK) ---
+            finalY += 20;
+            if (finalY > 200) { doc.addPage(); finalY = 20; }
+
+            // Hitung lebar proporsional (40% Time, 60% Feedback)
+            // Print width = 182. 
+            // Time Table ~72mm, Feedback Box ~105mm, Gap ~5mm.
+            const timeTableWidth = 72;
+            const feedbackBoxWidth = 105;
+            const gap = 5;
+
+            // A. TIME RECORD TABLE (KIRI - LEBIH KECIL)
+            const timeData = timeLabels.map(t => [
+                t.label, 
+                document.getElementById(`date${t.key}`).value, 
+                document.getElementById(`time${t.key}`).value
+            ]);
+
+            doc.autoTable({
+                startY: finalY,
+                margin: { left: margin },
+                tableWidth: timeTableWidth, // Lebar fixed
+                head: [['Time Record', 'Tanggal', 'Jam']],
+                body: timeData,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: utYellow, textColor: utBlack, 
+                    fontStyle: 'bold', halign: 'center',
+                    lineWidth: 0.3, lineColor: 0 
+                },
+                bodyStyles: { lineWidth: 0.3, lineColor: 0 },
+                styles: { fontSize: 8, cellPadding: 1.5 }
+            });
+
+            // B. FEEDBACK BOX (KANAN - LEBIH LEBAR)
+            const boxX = margin + timeTableWidth + gap;
+            const boxY = finalY; 
+            const boxH = 50; 
+
+            // Style Border Tebal
+            doc.setDrawColor(0);
+            doc.setLineWidth(0.3); // Konsisten dengan tabel
+
+            // Header Kuning
+            doc.setFillColor(...utYellow);
+            doc.rect(boxX, boxY, feedbackBoxWidth, 8, 'FD'); 
+
+            // Body Putih
+            doc.setFillColor(255, 255, 255);
+            doc.rect(boxX, boxY + 8, feedbackBoxWidth, boxH - 8, 'FD'); 
+
+            // Judul Header
+            doc.setTextColor(0);
+            doc.setFontSize(8);
+            doc.setFont("helvetica", "bold");
+            doc.text("DIISI OLEH CUSTOMER", boxX + (feedbackBoxWidth/2), boxY + 5, {align: 'center'});
+
+            // Konten Feedback
+            doc.setFont("helvetica", "normal");
+            
+            function drawFancyCheck(label, isChecked, x, y) {
+                doc.setDrawColor(0);
+                doc.setLineWidth(0.3); // Border checkbox tebal juga
+                doc.rect(x, y, 4, 4); 
+                if (isChecked) {
+                    doc.setFont("zapfdingbats");
+                    doc.setFontSize(10);
+                    doc.text("4", x + 0.5, y + 3.2); 
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8);
+                }
+                doc.text(label, x + 6, y + 3);
+            }
+
+            const sat = document.querySelector('input[name="satisfaction"]:checked').value;
+            const comp = document.querySelector('input[name="completion"]:checked').value;
+
+            // Baris 1: Hasil (Posisi disesuaikan lebar baru)
+            doc.text("Hasil Pekerjaan UT:", boxX + 3, boxY + 14);
+            drawFancyCheck("Memuaskan", sat==="Memuaskan", boxX + 35, boxY + 11);
+            drawFancyCheck("Tidak Memuaskan", sat==="Tidak Memuaskan", boxX + 65, boxY + 11);
+
+            // Baris 2: Status
+            doc.text("Status Unit:", boxX + 3, boxY + 22);
+            drawFancyCheck("Selesai", comp==="Selesai", boxX + 35, boxY + 19);
+            drawFancyCheck("Tidak Selesai", comp==="Tidak Selesai", boxX + 65, boxY + 19);
+
+            // Notes
+            const custNote = document.getElementById('custNote').value;
+            const mechNote = document.getElementById('mechNote').value;
+            
+            doc.text("Catatan Customer:", boxX + 3, boxY + 30);
+            doc.setFont("courier", "normal");
+            doc.text(custNote || "-", boxX + 3, boxY + 34);
+            
+            doc.setFont("helvetica", "normal");
+            doc.text("Catatan Mekanik:", boxX + 3, boxY + 40);
+            doc.setFont("courier", "normal");
+            doc.text(mechNote || "-", boxX + 3, boxY + 44);
+
+            // --- SIGNATURES ---
+            let sigY = Math.max(doc.lastAutoTable.finalY, boxY + boxH) + 15;
+            if (sigY > 250) { doc.addPage(); sigY = 20; }
+
+            if (!sigCustomerPad.isEmpty()) {
+                doc.addImage(sigCustomerPad.toDataURL(), 'PNG', margin, sigY, 40, 20);
+            }
+            if (!sigMechanicPad.isEmpty()) {
+                doc.addImage(sigMechanicPad.toDataURL(), 'PNG', pageWidth - margin - 50, sigY, 40, 20);
+            }
+
+            doc.setDrawColor(0);
+            doc.setLineWidth(0.3);
+            doc.line(margin, sigY + 22, margin + 45, sigY + 22);
+            doc.line(pageWidth - margin - 50, sigY + 22, pageWidth - margin - 5, sigY + 22);
+
+            const custRepName = document.getElementById('customerRepName').value;
+            const mechName = document.getElementById('mechanicName').value;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.text(custRepName, margin + 22, sigY + 27, {align:'center'});
+            doc.text(mechName, pageWidth - margin - 27, sigY + 27, {align:'center'});
+            
+            doc.setFontSize(7);
+            doc.setFont("helvetica", "normal");
+            doc.text("CUSTOMER", margin + 22, sigY + 31, {align:'center'});
+            doc.text("MEKANIK UNITED TRACTORS", pageWidth - margin - 27, sigY + 31, {align:'center'});
+
+            doc.save(`BAPP_${custCompany.replace(/\s/g, '_')}_${dateRaw}.pdf`);
+
+        } catch (error) {
+            console.error(error);
+            alert("Terjadi kesalahan generate PDF: " + error.message);
+        }
+    }
+</script>
+
+</body>
+</html>
